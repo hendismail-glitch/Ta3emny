@@ -1,0 +1,3499 @@
+إليك النسخة المطوّرة بالكامل من تطبيق **«طعّمني | Ta3emny»** بتصميم أكثر احترافية وإبداعًا، مع الحفاظ على البساطة وسهولة الاستخدام، وتحسين كل جزء بصريًا وتفاعليًا وإصلاح مشكلات التجميع والاختبارات التفاعلية.
+
+### أبرز التحسينات المضافة في هذه النسخة:
+1. **صفحة هبوط (`Landing Page`) مطوّرة**:
+   - تخطيط بصري أكثر توازنًا مع بطاقات ثقة عائمة، ورسم توضيحي (`SVG`) محسّن وأكثر دفئًا وتفصيلاً للأم وطفلها مع تدرجات باستيل ناعمة.
+   - إضافة شريط بسيط من **٣ خطوات («كيف يعمل طعّمني؟»)** لتوضيح تجربة الاستخدام خلال ثوانٍ.
+2. **لوحة متابعة (`Dashboard`) ومؤشرات تقدّم إبداعية**:
+   - **مؤشر تقدّم دائري متدرّج (`Animated Circular Progress Ring`)** يعرض نسبة الإنجاز الإجمالية مع رسالة تحفيزية تتغير حسب التقدّم، وبجانبه **شريطا تقدّم منفصلان** لـ «وزارة الصحة» و«التطعيمات الإضافية».
+   - **بطاقة التطعيم القادم** تضم الآن **مربّع عدّاد يومي بارز** (`Day Countdown Tile`) مع تمييز لوني واضح لكل تطعيم (وزارة الصحة باللون الأخضر النعناعي / الإضافية باللافندر) وتنبيه يوم الجمعة لمكاتب الصحة.
+3. **بطاقات التطعيم والجدول الزمني (`Timeline & Cards`)**:
+   - عرض المراحل العمرية على هيئة **خط زمني (`Timeline`)** أنيق يميّز المراحل المكتملة والمرحلة الحالية والقادمة، مع عدّاد إنجاز لكل مرحلة عمرية (`٢/٣ مكتمل`).
+   - إعادة تصميم بطاقات الجرعات لتصبح أكثر وضوحًا وراحة للعين، مع **صندوق اختيار تفاعلي محسن (`Checkbox`)** وتأثير احتفالي لطيف عند استكمال مرحلة عمرية كاملة.
+4. **إصلاحات واختبارات تفاعلية**:
+   - توحيد تجميع التطعيمات حسب المرحلة العمرية (`offsetMonths`) لمنع تكرار عنوان المرحلة (مثل عمر ٦ أشهر و١٨ شهرًا في التطعيمات الإضافية).
+   - تحسين تصدير ملف التقويم `.ics` مع الهروب الصحيح للنصوص وفق معيار `RFC 5545` ودعم الإضافة الفورية لـ `Google Calendar`.
+   - دعم إغلاق النوافذ المنبثقة بزر `Esc`، ومسح رسائل الخطأ فور البدء في الكتابة، ومعالجة الانتقال السلس بين الوضع التجريبي والبيانات الحقيقية.
+
+---
+
+### الكود الكامل (`index.html`):
+
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طعّمني | Ta3emny — كل تطعيمة في معادها</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F5F7F5;
+
+      --mint-50: #ECF8F2;
+      --mint-100: #D3EFE1;
+      --mint-200: #ADE0C7;
+      --mint-500: #2F9B73;
+      --mint-600: #227B5A;
+
+      --lavender-50: #F4F0FD;
+      --lavender-100: #E5DCFA;
+      --lavender-200: #CEBEF4;
+      --lavender-500: #7A5EC2;
+      --lavender-600: #5E43A3;
+
+      --peach-50: #FFF3EB;
+      --peach-100: #FFE0CC;
+      --peach-200: #FBC9AA;
+      --peach-500: #E07A4F;
+      --peach-600: #C25C33;
+
+      --text-main: #1F2E2B;
+      --text-secondary: #546662;
+      --text-muted: #7F918C;
+      --border-soft: #E7EEE9;
+
+      --shadow-xs: 0 2px 8px rgba(31, 46, 43, 0.03);
+      --shadow-sm: 0 6px 20px rgba(31, 46, 43, 0.045);
+      --shadow-md: 0 16px 40px rgba(31, 46, 43, 0.08);
+      --shadow-glow-mint: 0 10px 26px rgba(47, 155, 115, 0.24);
+
+      --radius-xl: 30px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition: all 0.26s var(--ease);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(circle at 8% 8%, rgba(211, 239, 225, 0.65) 0%, transparent 38%),
+        radial-gradient(circle at 92% 14%, rgba(229, 220, 250, 0.6) 0%, transparent 36%),
+        radial-gradient(circle at 50% 92%, rgba(255, 224, 204, 0.48) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2.5px solid var(--lavender-500);
+      outline-offset: 2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .fade-in {
+      animation: fadeSlideIn 0.38s var(--ease);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= Navbar ================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(250, 249, 246, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(231, 238, 233, 0.9);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      text-align: right;
+      color: inherit;
+      padding: 4px;
+      border-radius: 14px;
+      transition: var(--transition);
+    }
+
+    .brand:hover {
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--mint-100), var(--lavender-100));
+      border: 1.5px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(47, 155, 115, 0.16);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--mint-600);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= Buttons ================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--mint-500), var(--mint-600));
+      color: #FFFFFF;
+      box-shadow: var(--shadow-glow-mint);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(47, 155, 115, 0.32);
+    }
+
+    .btn-lg {
+      padding: 14px 30px;
+      font-size: 1.04rem;
+      border-radius: 18px;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.83rem;
+      border-radius: 11px;
+    }
+
+    .btn-lavender {
+      background: var(--lavender-50);
+      color: var(--lavender-600);
+      border-color: var(--lavender-100);
+    }
+
+    .btn-lavender:hover {
+      background: var(--lavender-100);
+      transform: translateY(-1px);
+    }
+
+    .btn-peach {
+      background: var(--peach-50);
+      color: var(--peach-600);
+      border-color: var(--peach-100);
+    }
+
+    .btn-peach:hover {
+      background: var(--peach-100);
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--text-secondary);
+      border-color: var(--border-soft);
+    }
+
+    .btn-ghost:hover {
+      background: var(--mint-50);
+      border-color: var(--mint-200);
+      color: var(--mint-600);
+    }
+
+    .btn-danger-soft {
+      background: #FFF2F1;
+      color: #C44545;
+      border-color: #FAD8D5;
+    }
+
+    .btn-danger-soft:hover {
+      background: #FFE3E0;
+    }
+
+    /* ================= Demo Ribbon ================= */
+    .demo-ribbon {
+      background: linear-gradient(90deg, var(--lavender-50), var(--peach-50));
+      border-bottom: 1px solid var(--lavender-100);
+      padding: 10px 20px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--lavender-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= 1. Landing Page ================= */
+    .landing-section {
+      padding: 36px 0 56px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .landing-hero-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid #FFFFFF;
+      box-shadow: var(--shadow-md), 0 0 0 1px var(--border-soft);
+      border-radius: 34px;
+      padding: 46px 44px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 40px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .landing-hero-card::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(211, 239, 225, 0.45), transparent 70%);
+      top: -90px;
+      left: -80px;
+      pointer-events: none;
+    }
+
+    .landing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--mint-50);
+      color: var(--mint-600);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 18px;
+      border: 1px solid var(--mint-100);
+    }
+
+    .landing-headline {
+      font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+      font-weight: 900;
+      line-height: 1.22;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      letter-spacing: -0.015em;
+    }
+
+    .landing-headline span {
+      background: linear-gradient(120deg, var(--mint-600), var(--lavender-500));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      display: inline-block;
+    }
+
+    .landing-desc {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      max-width: 530px;
+    }
+
+    .landing-cta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* Illustration Stage */
+    .illustration-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .illustration-stage svg {
+      width: 100%;
+      max-width: 410px;
+      height: auto;
+      filter: drop-shadow(0 20px 34px rgba(122, 94, 194, 0.12));
+    }
+
+    .floating-chip {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 9px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+      animation: floatGentle 4.5s ease-in-out infinite;
+    }
+
+    .floating-chip.top-right {
+      top: 12px;
+      right: 6px;
+    }
+
+    .floating-chip.bottom-left {
+      bottom: 18px;
+      left: 0;
+      animation-delay: 1.8s;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* How It Works 3-Step Strip */
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .step-card {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: var(--shadow-xs);
+      transition: var(--transition);
+    }
+
+    .step-card:hover {
+      background: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .step-text {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* ================= 2. Setup Form ================= */
+    .setup-section {
+      padding: 40px 0 60px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .setup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      max-width: 540px;
+      width: 100%;
+      margin: 0 auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .setup-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .setup-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--peach-50), var(--lavender-50));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      border: 1px solid var(--peach-100);
+      font-size: 1.9rem;
+    }
+
+    .setup-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .setup-subtitle {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 800;
+      font-size: 0.91rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-page);
+      font-size: 1rem;
+      color: var(--text-main);
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--mint-500);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(47, 155, 115, 0.12);
+    }
+
+    .gender-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .gender-pill {
+      position: relative;
+    }
+
+    .gender-pill input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .gender-pill label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-page);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .gender-pill input:checked + label {
+      background: var(--mint-50);
+      border-color: var(--mint-500);
+      color: var(--mint-600);
+      box-shadow: 0 4px 12px rgba(47, 155, 115, 0.1);
+    }
+
+    .age-preview-box {
+      background: var(--lavender-50);
+      border: 1px solid var(--lavender-100);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: var(--lavender-600);
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-error {
+      color: #C44545;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* ================= 3. Main Workspace & Dashboard ================= */
+    .workspace {
+      padding: 28px 0 60px;
+      flex: 1;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.22fr 0.98fr;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Child + Circular Progress Card */
+    .child-card {
+      background: linear-gradient(145deg, #FFFFFF 0%, var(--mint-50) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .child-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .child-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .child-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, var(--peach-100), var(--lavender-100));
+      border: 2px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      box-shadow: 0 8px 18px rgba(31, 46, 43, 0.06);
+      flex-shrink: 0;
+    }
+
+    .child-name {
+      font-size: 1.42rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .child-age-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--mint-200);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--mint-600);
+    }
+
+    .child-dob-meta {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Enhanced Progress Showcase */
+    .progress-showcase {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .progress-ring-wrap {
+      position: relative;
+      width: 104px;
+      height: 104px;
+      flex-shrink: 0;
+    }
+
+    .progress-ring-svg {
+      width: 104px;
+      height: 104px;
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-bg {
+      fill: none;
+      stroke: var(--mint-50);
+      stroke-width: 10;
+    }
+
+    .progress-ring-fill {
+      fill: none;
+      stroke: url(#progressGradient);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 276.46;
+      stroke-dashoffset: 276.46;
+      transition: stroke-dashoffset 0.7s var(--ease);
+    }
+
+    .progress-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+
+    .progress-ring-pct {
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .progress-ring-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .progress-bars-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .progress-motto {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mini-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mini-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .mini-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s var(--ease);
+      width: 0%;
+    }
+
+    .mini-bar-fill.mohp {
+      background: linear-gradient(90deg, var(--mint-500), #4FC095);
+    }
+
+    .mini-bar-fill.extra {
+      background: linear-gradient(90deg, var(--lavender-500), #9B84DF);
+    }
+
+    /* Next Appointment Card */
+    .next-card {
+      background: linear-gradient(145deg, #FFFFFF 0%, var(--lavender-50) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .next-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--lavender-600);
+      background: #FFFFFF;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--lavender-100);
+    }
+
+    .next-hero-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .countdown-tile {
+      min-width: 82px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, var(--peach-50), #FFFFFF);
+      border: 1.5px solid var(--peach-100);
+      text-align: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .countdown-tile.urgent {
+      background: linear-gradient(145deg, var(--peach-500), var(--peach-600));
+      border-color: transparent;
+      color: #FFFFFF;
+      animation: pulseSoft 2.2s infinite;
+    }
+
+    .countdown-tile.done {
+      background: linear-gradient(145deg, var(--mint-100), var(--mint-50));
+      border-color: var(--mint-200);
+      color: var(--mint-600);
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(224, 122, 79, 0.35); }
+      50% { box-shadow: 0 0 0 9px rgba(224, 122, 79, 0); }
+    }
+
+    .countdown-num {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .countdown-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .next-date-title {
+      font-size: 1.24rem;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .next-age-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .next-vaccines-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .next-vaccine-chip {
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chip-dot.mohp { background: var(--mint-500); }
+    .chip-dot.extra { background: var(--lavender-500); }
+
+    .friday-note {
+      font-size: 0.79rem;
+      color: var(--peach-600);
+      background: var(--peach-50);
+      border: 1px solid var(--peach-100);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    /* ================= Alerts & Reminders ================= */
+    .alerts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .alert-card {
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border: 1.5px solid transparent;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .alert-reminder {
+      background: linear-gradient(135deg, var(--mint-50), #FFFFFF);
+      border-color: var(--mint-200);
+    }
+
+    .alert-review {
+      background: linear-gradient(135deg, var(--peach-50), #FFFFFF);
+      border-color: var(--peach-200);
+    }
+
+    .alert-content {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .alert-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .alert-reminder .alert-icon {
+      background: var(--mint-100);
+      color: var(--mint-600);
+    }
+
+    .alert-review .alert-icon {
+      background: var(--peach-100);
+      color: var(--peach-600);
+    }
+
+    .alert-title {
+      font-weight: 900;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .alert-desc {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .alert-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .alert-pill {
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .alert-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-self: center;
+    }
+
+    /* ================= Schedule Card & Timeline ================= */
+    .schedule-card {
+      padding: 28px;
+    }
+
+    .schedule-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tabs-bar {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 6px;
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 13px;
+      border: none;
+      background: transparent;
+      font-weight: 800;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--mint-600);
+      box-shadow: 0 4px 14px rgba(31, 46, 43, 0.07);
+    }
+
+    .tab-count {
+      font-size: 0.76rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--mint-50);
+      color: var(--mint-600);
+      font-weight: 800;
+    }
+
+    .tab-btn[data-tab="extra"].active {
+      color: var(--lavender-600);
+    }
+
+    .tab-btn[data-tab="extra"].active .tab-count {
+      background: var(--lavender-50);
+      color: var(--lavender-600);
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-btn:hover {
+      border-color: var(--mint-200);
+    }
+
+    .filter-btn.active {
+      background: var(--text-main);
+      color: #FFFFFF;
+      border-color: var(--text-main);
+    }
+
+    .source-note {
+      background: var(--mint-50);
+      border: 1px solid var(--mint-100);
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .source-note.extra-note {
+      background: var(--lavender-50);
+      border-color: var(--lavender-100);
+    }
+
+    /* Timeline Milestone Groups */
+    .timeline-wrap {
+      position: relative;
+      padding-right: 26px;
+    }
+
+    .timeline-wrap::before {
+      content: "";
+      position: absolute;
+      right: 9px;
+      top: 12px;
+      bottom: 20px;
+      width: 2.5px;
+      background: linear-gradient(180deg, var(--mint-200), var(--lavender-200), var(--border-soft));
+      border-radius: 999px;
+    }
+
+    .milestone-group {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .milestone-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-node {
+      position: absolute;
+      right: -26px;
+      top: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid var(--lavender-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .timeline-node.all-done {
+      background: var(--mint-500);
+      border-color: var(--mint-100);
+      box-shadow: 0 0 0 4px var(--mint-50);
+    }
+
+    .timeline-node.has-due-soon {
+      background: var(--peach-500);
+      border-color: var(--peach-100);
+      box-shadow: 0 0 0 4px var(--peach-50);
+    }
+
+    .milestone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .milestone-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .milestone-age-badge {
+      background: var(--lavender-50);
+      color: var(--lavender-600);
+      border: 1px solid var(--lavender-100);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 0.87rem;
+    }
+
+    .milestone-date {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .milestone-progress-chip {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .milestone-progress-chip.done {
+      background: var(--mint-100);
+      color: var(--mint-600);
+    }
+
+    /* Vaccine Cards */
+    .vaccine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .vaccine-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .vaccine-item:hover {
+      border-color: var(--mint-200);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .vaccine-item.is-completed {
+      background: linear-gradient(135deg, #F6FBF8, #FFFFFF);
+      border-color: var(--mint-100);
+    }
+
+    .vaccine-item.is-due-soon {
+      background: linear-gradient(135deg, #FFFDF9, var(--mint-50));
+      border-color: var(--mint-500);
+      box-shadow: 0 6px 18px rgba(47, 155, 115, 0.1);
+    }
+
+    .vaccine-item.is-overdue {
+      background: linear-gradient(135deg, #FFFBF8, var(--peach-50));
+      border-color: var(--peach-200);
+    }
+
+    .vaccine-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Tactile Custom Checkbox */
+    .checkbox-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .vaccine-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      border: 2px solid #C2D3CB;
+      background: #FFFFFF;
+      cursor: pointer;
+      transition: var(--transition);
+      display: grid;
+      place-content: center;
+    }
+
+    .vaccine-checkbox:hover {
+      border-color: var(--mint-500);
+      background: var(--mint-50);
+    }
+
+    .vaccine-checkbox:checked {
+      background: linear-gradient(135deg, var(--mint-500), var(--mint-600));
+      border-color: var(--mint-500);
+      box-shadow: 0 4px 10px rgba(47, 155, 115, 0.25);
+      animation: checkPop 0.3s var(--ease);
+    }
+
+    .vaccine-checkbox:checked::after {
+      content: "";
+      width: 7px;
+      height: 13px;
+      border: solid #FFFFFF;
+      border-width: 0 2.7px 2.7px 0;
+      transform: rotate(42deg) translate(-1px, -1px);
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.82); }
+      55% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    .vaccine-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .vaccine-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .vaccine-name {
+      font-weight: 800;
+      font-size: 1.01rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .vaccine-item.is-completed .vaccine-name {
+      color: var(--mint-600);
+    }
+
+    .dose-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 8px;
+      background: var(--lavender-50);
+      color: var(--lavender-600);
+    }
+
+    .vaccine-desc {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .vaccine-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+    }
+
+    .vaccine-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-completed {
+      background: var(--mint-100);
+      color: var(--mint-600);
+    }
+
+    .status-due-soon {
+      background: var(--mint-500);
+      color: #FFFFFF;
+    }
+
+    .status-overdue {
+      background: var(--peach-100);
+      color: var(--peach-600);
+    }
+
+    .status-upcoming {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border-radius: 20px;
+      border: 1.5px dashed var(--border-soft);
+    }
+
+    /* ================= Modals & Toast ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 46, 43, 0.45);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 28px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-soft);
+      animation: modalIn 0.24s var(--ease);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-title {
+      font-size: 1.22rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .cal-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: calc(100vw - 48px);
+    }
+
+    .toast {
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 15px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp 0.25s var(--ease);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= Footer ================= */
+    .footer {
+      background: rgba(255, 255, 255, 0.88);
+      border-top: 1px solid var(--border-soft);
+      padding: 26px 20px;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .disclaimer-box {
+      background: var(--peach-50);
+      border: 1px solid var(--peach-100);
+      color: var(--text-secondary);
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 0.83rem;
+      max-width: 800px;
+    }
+
+    .footer-credit {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .footer-credit span {
+      color: var(--lavender-600);
+      font-weight: 800;
+    }
+
+    /* ================= Responsive ================= */
+    @media (max-width: 880px) {
+      .landing-hero-card {
+        grid-template-columns: 1fr;
+        padding: 30px 22px;
+        text-align: center;
+      }
+
+      .landing-desc {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .landing-cta,
+      .trust-pills {
+        justify-content: center;
+      }
+
+      .steps-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .floating-chip {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .navbar-inner {
+        padding: 10px 14px;
+      }
+
+      .brand-title {
+        font-size: 1.02rem;
+      }
+
+      .progress-showcase {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .progress-bars-col {
+        width: 100%;
+      }
+
+      .timeline-wrap {
+        padding-right: 0;
+      }
+
+      .timeline-wrap::before,
+      .timeline-node {
+        display: none;
+      }
+
+      .vaccine-item {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px;
+      }
+
+      .vaccine-right {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .schedule-card {
+        padding: 18px 16px;
+      }
+
+      .tabs-bar {
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 10px 12px;
+        font-size: 0.85rem;
+      }
+
+      .toast-container {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <button type="button" class="brand" id="brandHomeBtn" title="العودة للرئيسية">
+        <div class="brand-logo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#227B5A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4" stroke="#7A5EC2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">طعّمني | Ta3emny</span>
+          <span class="brand-sub">كل تطعيمة في معادها</span>
+        </div>
+      </button>
+
+      <div class="nav-actions">
+        <button type="button" class="btn btn-lavender btn-sm" id="navDemoBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>الوضع التجريبي</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm hidden" id="navEditChildBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span>بيانات الطفل</span>
+        </button>
+        <button type="button" class="btn btn-danger-soft btn-sm hidden" id="navResetBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>مسح البيانات</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Demo Mode Ribbon -->
+  <div class="demo-ribbon hidden" id="demoRibbon">
+    <span>أنتِ تتصفحين الآن <strong>الوضع التجريبي</strong> ببيانات طفل افتراضي لتجربة جميع المزايا.</span>
+    <button type="button" class="btn btn-primary btn-sm" id="switchToRealBtn">أدخلي بيانات طفلك الحقيقية</button>
+  </div>
+
+  <!-- 1. Landing Page -->
+  <main id="landingView" class="landing-section fade-in">
+    <div class="container">
+      <div class="landing-hero-card">
+        <div>
+          <div class="landing-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>مصمم خصيصًا للأهل في مصر</span>
+          </div>
+          <h1 class="landing-headline">كل تطعيمة في <span>معادها</span></h1>
+          <p class="landing-desc">
+            تابعي تطعيمات طفلكِ الإجبارية بوزارة الصحة والتطعيمات الإضافية بذكاء وبساطة.
+            أدخلي تاريخ الميلاد فقط ليحسب التطبيق جدول المواعيد، التنبيهات القادمة، وإضافة الزيارات إلى تقويم هاتفكِ فورًا.
+          </p>
+          <div class="landing-cta">
+            <button type="button" class="btn btn-primary btn-lg" id="startNowBtn">
+              <span>ابدأي الآن</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </button>
+            <button type="button" class="btn btn-lavender btn-lg" id="landingDemoBtn">
+              <span>جرّبي الوضع التجريبي</span>
+            </button>
+          </div>
+          <div class="trust-pills">
+            <div class="trust-pill">💚 جدول وزارة الصحة المحدّث</div>
+            <div class="trust-pill">💜 التطعيمات الإضافية (فاكسيرا)</div>
+            <div class="trust-pill">🔒 خصوصية كاملة بدون تسجيل</div>
+          </div>
+        </div>
+
+        <!-- Enhanced Mother & Baby Illustration -->
+        <div class="illustration-stage" aria-label="رسم توضيحي دافئ لأم تحتضن طفلها">
+          <div class="floating-chip top-right">
+            <span style="font-size: 1rem;">🛡️</span>
+            <span>حماية متكاملة</span>
+          </div>
+          <div class="floating-chip bottom-left">
+            <span style="font-size: 1rem;">📅</span>
+            <span>تذكير قبل الموعد</span>
+          </div>
+
+          <svg viewBox="0 0 430 410" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="blobMint" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D3EFE1"/>
+                <stop offset="100%" stop-color="#ECF8F2"/>
+              </linearGradient>
+              <linearGradient id="motherDress" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#9BD6BA"/>
+                <stop offset="100%" stop-color="#6BB896"/>
+              </linearGradient>
+              <linearGradient id="swaddleGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F7F4FE"/>
+                <stop offset="100%" stop-color="#E5DCFA"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Soft Organic Backdrops -->
+            <path d="M368 192C384 270 332 354 246 374C160 394 64 346 42 264C20 182 74 72 164 46C254 20 352 114 368 192Z" fill="url(#blobMint)"/>
+            <circle cx="332" cy="96" r="48" fill="#F4F0FD"/>
+            <circle cx="86" cy="314" r="36" fill="#FFF3EB"/>
+
+            <!-- Gentle Botanical Leaf Accent -->
+            <path d="M68 205C44 195 36 168 48 150C68 156 80 180 68 205Z" fill="#ADE0C7" opacity="0.65"/>
+            <path d="M352 248C376 238 386 212 372 194C352 200 340 224 352 248Z" fill="#CEBEF4" opacity="0.55"/>
+
+            <!-- Protective Shield Card -->
+            <g transform="translate(298, 66)">
+              <rect x="0" y="0" width="62" height="62" rx="18" fill="#FFFFFF" stroke="#E5DCFA" stroke-width="2"/>
+              <path d="M31 14L46 20V30C46 39 39.5 46.2 31 49C22.5 46.2 16 39 16 30V20L31 14Z" fill="#D3EFE1" stroke="#2F9B73" stroke-width="2.2"/>
+              <path d="M25.5 31L29.5 35L37.5 26.5" stroke="#227B5A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Calendar Mini Card -->
+            <g transform="translate(52, 92)">
+              <rect x="0" y="0" width="56" height="56" rx="17" fill="#FFFFFF" stroke="#FFE0CC" stroke-width="2"/>
+              <path d="M16 23H40M22 15V19M34 15V19M18 18H38C39.1 18 40 18.9 40 20V37C40 38.1 39.1 39 38 39H18C16.9 39 16 38.1 16 37V20C16 18.9 16.9 18 18 18Z" stroke="#E07A4F" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="28" cy="31" r="3" fill="#7A5EC2"/>
+            </g>
+
+            <!-- Mother Illustration -->
+            <!-- Hair Back -->
+            <path d="M172 112C150 112 134 134 134 160C134 192 144 224 164 238L246 230C258 202 260 154 246 130C234 108 202 105 172 112Z" fill="#463B52"/>
+            <!-- Mother Torso / Dress -->
+            <path d="M138 268C138 229 168 204 206 204C244 204 276 232 278 276L284 352H130L138 268Z" fill="url(#motherDress)"/>
+            <!-- Subtle Dress Collar -->
+            <path d="M180 206C190 222 222 222 232 206" stroke="#ECF8F2" stroke-width="4" stroke-linecap="round"/>
+            <!-- Mother Neck -->
+            <rect x="190" y="184" width="24" height="28" rx="12" fill="#F8CCB5"/>
+            <!-- Mother Head -->
+            <circle cx="200" cy="154" r="39" fill="#FAD7C3"/>
+            <!-- Mother Hair Front + Soft Hijab/Hair Wave -->
+            <path d="M161 148C164 121 186 107 210 111C231 115 241 135 239 151C226 137 208 130 190 136C177 140 167 146 161 148Z" fill="#463B52"/>
+            <!-- Mother Face -->
+            <circle cx="183" cy="162" r="5.5" fill="#F3A08C" opacity="0.42"/>
+            <circle cx="220" cy="162" r="5.5" fill="#F3A08C" opacity="0.42"/>
+            <path d="M183 152C185 147.5 190 147.5 192 152" stroke="#463B52" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M211 152C213 147.5 218 147.5 220 152" stroke="#463B52" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M194 168C198 173.5 205 173.5 209 168" stroke="#C25C33" stroke-width="2.4" stroke-linecap="round"/>
+
+            <!-- Baby Swaddle & Head -->
+            <g transform="translate(154, 214)">
+              <path d="M14 54C14 33 34 21 66 21C98 21 120 35 120 58C120 81 98 98 66 98C34 98 14 79 14 54Z" fill="url(#swaddleGrad)" stroke="#E5DCFA" stroke-width="2"/>
+              <path d="M40 42C58 56 84 65 112 67" stroke="#D3C4F5" stroke-width="3" stroke-linecap="round"/>
+              <!-- Baby Head -->
+              <circle cx="96" cy="34" r="27" fill="#FCE1D0"/>
+              <!-- Baby Hair Curl -->
+              <path d="M92 7C98 4 104 8 101 14C98 18 92 16 94 12" stroke="#574763" stroke-width="2.3" stroke-linecap="round"/>
+              <!-- Baby Eyes & Smile -->
+              <circle cx="87" cy="32" r="2.3" fill="#463B52"/>
+              <circle cx="103" cy="32" r="2.3" fill="#463B52"/>
+              <circle cx="81" cy="39" r="4.2" fill="#F3A08C" opacity="0.42"/>
+              <circle cx="108" cy="39" r="4.2" fill="#F3A08C" opacity="0.42"/>
+              <path d="M91 41C94 45 98 45 101 41" stroke="#C25C33" stroke-width="2.1" stroke-linecap="round"/>
+            </g>
+
+            <!-- Mother Embracing Arms -->
+            <path d="M146 258C142 288 164 314 198 316C226 318 248 306 258 292" stroke="#FAD7C3" stroke-width="18" stroke-linecap="round"/>
+            <path d="M258 252C272 270 268 292 246 300" stroke="#FAD7C3" stroke-width="16" stroke-linecap="round"/>
+
+            <!-- Floating Heart & Sparkles -->
+            <path d="M229 196C229 191.5 235 189 238 193C241 189 247 191.5 247 196C247 202 238 207 238 207C238 207 229 202 229 196Z" fill="#E07A4F"/>
+            <path d="M318 322L321 329L328 332L321 335L318 342L315 335L308 332L315 329L318 322Z" fill="#E07A4F" opacity="0.7"/>
+            <circle cx="98" cy="242" r="5" fill="#2F9B73" opacity="0.45"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 3-Step Simple Guide -->
+      <div class="steps-strip">
+        <div class="step-card">
+          <div class="step-num" style="background: var(--mint-100); color: var(--mint-600);">١</div>
+          <div>
+            <div class="step-title">أدخلي اسم الطفل وميلاده</div>
+            <div class="step-text">يُحسب عمر طفلكِ الحالي تلقائيًا وتُجهّز مواعيد التطعيمات دون أي تسجيل.</div>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num" style="background: var(--lavender-100); color: var(--lavender-600);">٢</div>
+          <div>
+            <div class="step-title">تابعي الجدولين بسهولة</div>
+            <div class="step-text">تطعيمات وزارة الصحة والتطعيمات الإضافية في تبويبين واضحين مع تحديد المنجز.</div>
+          </div>
+        </div>
+        <div class="step-card">
+          <div class="step-num" style="background: var(--peach-100); color: var(--peach-600);">٣</div>
+          <div>
+            <div class="step-title">تنبيهات وإضافة للتقويم</div>
+            <div class="step-text">إشعارات للمواعيد خلال ٧ أيام وإمكانية حفظ الموعد على تقويم جوجل أو الهاتف.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. Child Information Setup View -->
+  <section id="setupView" class="setup-section hidden fade-in">
+    <div class="container">
+      <div class="setup-card">
+        <div class="setup-header">
+          <div class="setup-icon">👶</div>
+          <h2 class="setup-title" id="setupTitle">بيانات طفلك</h2>
+          <p class="setup-subtitle" id="setupSubtitle">أدخلي اسم الطفل وتاريخ ميلاده لحساب جميع مواعيد التطعيمات بدقة</p>
+        </div>
+
+        <form id="childForm" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="childNameInput">اسم الطفل</label>
+            <input type="text" id="childNameInput" class="form-control" placeholder="مثال: آدم، ليلى، يونس..." maxlength="40" required />
+            <div class="form-error hidden" id="nameError">يرجى إدخال اسم الطفل</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="childDobInput">تاريخ الميلاد</label>
+            <input type="date" id="childDobInput" class="form-control" required />
+            <div class="form-error hidden" id="dobError">يرجى اختيار تاريخ ميلاد صحيح</div>
+          </div>
+
+          <div id="agePreviewBox" class="age-preview-box hidden">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span id="agePreviewText"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">النوع (اختياري)</label>
+            <div class="gender-pills">
+              <div class="gender-pill">
+                <input type="radio" name="childGender" id="genderBoy" value="boy" checked />
+                <label for="genderBoy">👶 ولد</label>
+              </div>
+              <div class="gender-pill">
+                <input type="radio" name="childGender" id="genderGirl" value="girl" />
+                <label for="genderGirl">👧 بنت</label>
+              </div>
+              <div class="gender-pill">
+                <input type="radio" name="childGender" id="genderNeutral" value="neutral" />
+                <label for="genderNeutral">🌟 عام</label>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary btn-lg" style="flex: 1;">حفظ وعرض جدول التطعيمات</button>
+            <button type="button" class="btn btn-ghost btn-lg hidden" id="cancelEditBtn">إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 & 4 & 5. Main App Workspace -->
+  <main id="appView" class="workspace hidden fade-in">
+    <div class="container">
+
+      <!-- Dashboard Grid -->
+      <section class="dashboard-grid" aria-label="لوحة المتابعة">
+        <!-- Child Card + Circular Progress -->
+        <div class="card child-card">
+          <div class="child-top">
+            <div class="child-identity">
+              <div class="child-avatar" id="dashAvatar">👶</div>
+              <div>
+                <h2 class="child-name" id="dashChildName">—</h2>
+                <div class="child-age-pill">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span id="dashChildAge">—</span>
+                </div>
+                <div class="child-dob-meta" id="dashChildDob">تاريخ الميلاد: —</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="dashEditBtn" title="تعديل بيانات الطفل">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <span>تعديل</span>
+            </button>
+          </div>
+
+          <div class="progress-showcase">
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring-svg" viewBox="0 0 104 104">
+                <defs>
+                  <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2F9B73"/>
+                    <stop offset="100%" stop-color="#7A5EC2"/>
+                  </linearGradient>
+                </defs>
+                <circle class="progress-ring-bg" cx="52" cy="52" r="44"/>
+                <circle class="progress-ring-fill" id="progressRingFill" cx="52" cy="52" r="44"/>
+              </svg>
+              <div class="progress-ring-center">
+                <span class="progress-ring-pct" id="progressRingPct">0%</span>
+                <span class="progress-ring-sub" id="progressRingCount">0 / 0</span>
+              </div>
+            </div>
+
+            <div class="progress-bars-col">
+              <div class="progress-motto" id="progressMotto">لنبدأ رحلة حماية طفلك 💚</div>
+              <div class="mini-bar-item">
+                <div class="mini-bar-head">
+                  <span>تطعيمات وزارة الصحة</span>
+                  <span id="mohpStatsText">0 / 0</span>
+                </div>
+                <div class="mini-bar-track">
+                  <div class="mini-bar-fill mohp" id="mohpBarFill"></div>
+                </div>
+              </div>
+              <div class="mini-bar-item">
+                <div class="mini-bar-head">
+                  <span>التطعيمات الإضافية</span>
+                  <span id="extraStatsText">0 / 0</span>
+                </div>
+                <div class="mini-bar-track">
+                  <div class="mini-bar-fill extra" id="extraBarFill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next Vaccination Card -->
+        <div class="card next-card">
+          <div>
+            <div class="next-header">
+              <span class="section-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>التطعيم القادم</span>
+              </span>
+              <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);" id="nextHeaderHint"></span>
+            </div>
+
+            <div class="next-hero-row">
+              <div class="countdown-tile" id="countdownTile">
+                <div class="countdown-num" id="countdownNum">—</div>
+                <div class="countdown-label" id="countdownLabel">—</div>
+              </div>
+              <div>
+                <div class="next-date-title" id="nextDateTitle">—</div>
+                <div class="next-age-subtitle" id="nextAgeSubtitle">—</div>
+              </div>
+            </div>
+
+            <div class="next-vaccines-list" id="nextVaccinesList"></div>
+
+            <div class="friday-note hidden" id="nextFridayNote">
+              ملحوظة: يوافق هذا التاريخ يوم جمعة (إجازة مكاتب الصحة)، يُنصح بالذهاب في اليوم التالي.
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="nextAddCalendarBtn" style="width: 100%;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
+            <span>أضيفي للتقويم</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Reminders & Review Alerts -->
+      <section class="alerts-stack">
+        <!-- 7-Day Reminders -->
+        <div class="alert-card alert-reminder hidden" id="sevenDayReminderCard">
+          <div class="alert-content">
+            <div class="alert-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div>
+              <div class="alert-title">تنبيه: موعد تطعيم خلال الأيام السبعة القادمة!</div>
+              <div class="alert-desc" id="sevenDayDesc">جهّزي كارت التطعيمات وشهادة الميلاد قبل الزيارة.</div>
+              <div class="alert-pills" id="sevenDayPills"></div>
+            </div>
+          </div>
+          <div class="alert-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="reminderAddCalBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>أضيفي للتقويم</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Records Requiring Review -->
+        <div class="alert-card alert-review hidden" id="reviewAlertCard">
+          <div class="alert-content">
+            <div class="alert-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div>
+              <div class="alert-title">سجلات تحتاج مراجعة (<span id="reviewCount">0</span>)</div>
+              <div class="alert-desc">
+                جرعات حلّ موعدها ولم تُسجّل كمكتملة بعد. إذا أخذها طفلكِ حدّديها في الجدول، وإذا فات موعدها لا داعي للقلق—راجعي مكتب الصحة أو الطبيب لاستكمالها.
+              </div>
+              <div class="alert-pills" id="reviewPills"></div>
+            </div>
+          </div>
+          <div class="alert-actions">
+            <button type="button" class="btn btn-peach btn-sm" id="filterReviewBtn">عرضها في الجدول</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Vaccination Schedule -->
+      <section class="card schedule-card" id="scheduleSection">
+        <div class="schedule-top">
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="mohp" role="tab" aria-selected="true">
+              <span>تطعيمات وزارة الصحة</span>
+              <span class="tab-count" id="mohpTabCount">0/0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="extra" role="tab" aria-selected="false">
+              <span>التطعيمات الإضافية</span>
+              <span class="tab-count" id="extraTabCount">0/0</span>
+            </button>
+          </div>
+
+          <div class="filter-pills" id="filterPills">
+            <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+            <button type="button" class="filter-btn" data-filter="upcoming">القادمة</button>
+            <button type="button" class="filter-btn" data-filter="overdue">تحتاج مراجعة</button>
+            <button type="button" class="filter-btn" data-filter="completed">المكتملة</button>
+          </div>
+        </div>
+
+        <div class="source-note" id="scheduleSourceNote"></div>
+        <div id="scheduleContent"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Calendar Modal -->
+  <div class="modal-backdrop hidden" id="calendarModal" role="dialog" aria-modal="true" aria-labelledby="calModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="calModalTitle">إضافة الموعد للتقويم</h3>
+      <p class="modal-body" id="calendarModalDesc"></p>
+      <div class="cal-options">
+        <button type="button" class="btn btn-primary" id="downloadIcsBtn" style="width: 100%;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>تنزيل ملف التقويم (.ics) للهاتف والآيفون</span>
+        </button>
+        <a class="btn btn-lavender" id="googleCalLink" href="#" target="_blank" rel="noopener noreferrer" style="width: 100%;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>فتح في تقويم جوجل (Google Calendar)</span>
+        </a>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="closeCalendarModalBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="resetModalTitle" style="color: #C44545;">تأكيد مسح البيانات</h3>
+      <p class="modal-body">
+        هل أنتِ متأكدة من رغبتكِ في مسح بيانات الطفل وجميع التطعيمات المسجلة من هذا الجهاز؟ لا يمكن التراجع عن هذه الخطوة.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelResetBtn">تراجع</button>
+        <button type="button" class="btn btn-danger-soft" id="confirmResetBtn" style="background: #C44545; color: #FFFFFF; border-color: #C44545;">نعم، امسح البيانات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="disclaimer-box">
+        <strong>تنبيه طبي هام:</strong> المواعيد والمعلومات المعروضة في تطبيق «طعّمني» استرشادية لمساعدة الأهل على التنظيم والمتابعة فقط، ولا تغني عن استشارة طبيب الأطفال أو الالتزام بالتعليمات والمواعيد الفعلية المدونة في كارت التطعيم بمكتب الصحة المختص.
+      </div>
+      <div class="footer-credit">
+        جميع الحقوق محفوظة © طعّمني | Ta3emny — <span>Designed by Hend Ismail</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ta3emny_app_state_v1';
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 44; // 276.46
+
+      // Canonical milestone labels grouped cleanly by category + offsetMonths
+      const MILESTONE_LABELS = {
+        mohp: {
+          0: 'عند الولادة (خلال أول أسبوع)',
+          2: 'عمر شهرين',
+          4: 'عمر ٤ أشهر',
+          6: 'عمر ٦ أشهر',
+          9: 'عمر ٩ أشهر',
+          12: 'عمر ١٢ شهرًا (سنة)',
+          18: 'عمر ١٨ شهرًا (سنة ونصف)',
+          48: 'عمر ٤ سنوات (مرحلة الحضانة)',
+          72: 'عمر ٦ سنوات (الصف الأول الابتدائي)'
+        },
+        extra: {
+          2: 'عمر شهرين',
+          4: 'عمر ٤ أشهر',
+          6: 'عمر ٦ أشهر',
+          12: 'عمر ١٢ شهرًا (سنة)',
+          15: 'عمر ١٥ شهرًا',
+          18: 'عمر ١٨ شهرًا (سنة ونصف)',
+          24: 'عمر سنتين (٢٤ شهرًا)',
+          48: 'عمر ٤ - ٦ سنوات'
+        }
+      };
+
+      // Verified Egyptian Schedules (MOHP + VACSERA/Optional)
+      const VACCINES = [
+        // --- تطعيمات وزارة الصحة المصرية ---
+        {
+          id: 'mohp_hepb_0',
+          category: 'mohp',
+          name: 'الالتهاب الكبدي الفيروسي (B)',
+          doseLabel: 'الجرعة الصفرية',
+          ageLabel: 'خلال أول ٢٤ ساعة من الولادة',
+          offsetMonths: 0,
+          offsetDays: 0,
+          route: 'حقن بالعضل (الفخذ)',
+          protects: 'يحمي الكبد من فيروس الالتهاب الكبدي ب'
+        },
+        {
+          id: 'mohp_bcg_0',
+          category: 'mohp',
+          name: 'تطعيم الدرن (BCG)',
+          doseLabel: 'جرعة وحيدة',
+          ageLabel: 'عند الولادة (أول أسبوع)',
+          offsetMonths: 0,
+          offsetDays: 0,
+          route: 'حقن بالذراع الأيسر',
+          protects: 'يحمي من مرض السل (الدرن) ومضاعفاته الخطيرة'
+        },
+        {
+          id: 'mohp_opv_0',
+          category: 'mohp',
+          name: 'شلل الأطفال الفموي (سابين OPV)',
+          doseLabel: 'الجرعة الصفرية',
+          ageLabel: 'عند الولادة',
+          offsetMonths: 0,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'الوقاية المبكرة من فيروس شلل الأطفال'
+        },
+        {
+          id: 'mohp_opv_1',
+          category: 'mohp',
+          name: 'شلل الأطفال الفموي (سابين OPV)',
+          doseLabel: 'الجرعة الأولى',
+          ageLabel: 'عمر شهرين',
+          offsetMonths: 2,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'الوقاية من فيروس شلل الأطفال'
+        },
+        {
+          id: 'mohp_ipv_1',
+          category: 'mohp',
+          name: 'شلل الأطفال بالحقن (سولك IPV)',
+          doseLabel: 'الجرعة الأولى',
+          ageLabel: 'عمر شهرين',
+          offsetMonths: 2,
+          offsetDays: 0,
+          route: 'حقن بالعضل (الفخذ الأيسر)',
+          protects: 'تعزيز المناعة ضد ٣ أنماط من شلل الأطفال (محدّث بجدول الوزارة)'
+        },
+        {
+          id: 'mohp_penta_1',
+          category: 'mohp',
+          name: 'التطعيم الخماسي (DTP-HepB-Hib)',
+          doseLabel: 'الجرعة الأولى',
+          ageLabel: 'عمر شهرين',
+          offsetMonths: 2,
+          offsetDays: 0,
+          route: 'حقن بالعضل (الفخذ الأيمن)',
+          protects: 'الدفتيريا، التيتانوس، السعال الديكي، كبدي B، المستدمية النزلية (ب)'
+        },
+        {
+          id: 'mohp_opv_2',
+          category: 'mohp',
+          name: 'شلل الأطفال الفموي (سابين OPV)',
+          doseLabel: 'الجرعة الثانية',
+          ageLabel: 'عمر ٤ أشهر',
+          offsetMonths: 4,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'الوقاية من فيروس شلل الأطفال'
+        },
+        {
+          id: 'mohp_ipv_2',
+          category: 'mohp',
+          name: 'شلل الأطفال بالحقن (سولك IPV)',
+          doseLabel: 'الجرعة الثانية',
+          ageLabel: 'عمر ٤ أشهر',
+          offsetMonths: 4,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'فيروس شلل الأطفال'
+        },
+        {
+          id: 'mohp_penta_2',
+          category: 'mohp',
+          name: 'التطعيم الخماسي (DTP-HepB-Hib)',
+          doseLabel: 'الجرعة الثانية',
+          ageLabel: 'عمر ٤ أشهر',
+          offsetMonths: 4,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'الدفتيريا، التيتانوس، السعال الديكي، كبدي B، المستدمية النزلية (ب)'
+        },
+        {
+          id: 'mohp_opv_3',
+          category: 'mohp',
+          name: 'شلل الأطفال الفموي (سابين OPV)',
+          doseLabel: 'الجرعة الثالثة',
+          ageLabel: 'عمر ٦ أشهر',
+          offsetMonths: 6,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'الوقاية من فيروس شلل الأطفال'
+        },
+        {
+          id: 'mohp_ipv_3',
+          category: 'mohp',
+          name: 'شلل الأطفال بالحقن (سولك IPV)',
+          doseLabel: 'الجرعة الثالثة',
+          ageLabel: 'عمر ٦ أشهر',
+          offsetMonths: 6,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'فيروس شلل الأطفال (محدّث بجدول الوزارة)'
+        },
+        {
+          id: 'mohp_penta_3',
+          category: 'mohp',
+          name: 'التطعيم الخماسي (DTP-HepB-Hib)',
+          doseLabel: 'الجرعة الثالثة',
+          ageLabel: 'عمر ٦ أشهر',
+          offsetMonths: 6,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'الدفتيريا، التيتانوس، السعال الديكي، كبدي B، المستدمية النزلية (ب)'
+        },
+        {
+          id: 'mohp_opv_4',
+          category: 'mohp',
+          name: 'شلل الأطفال الفموي + كبسولة فيتامين (أ)',
+          doseLabel: 'الجرعة الرابعة',
+          ageLabel: 'عمر ٩ أشهر',
+          offsetMonths: 9,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'شلل الأطفال وتعزيز المناعة وصحة النظر بفيتامين أ'
+        },
+        {
+          id: 'mohp_opv_5',
+          category: 'mohp',
+          name: 'شلل الأطفال الفموي (سابين OPV)',
+          doseLabel: 'الجرعة الخامسة',
+          ageLabel: 'عمر ١٢ شهرًا (سنة)',
+          offsetMonths: 12,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'الوقاية من فيروس شلل الأطفال'
+        },
+        {
+          id: 'mohp_mmr_1',
+          category: 'mohp',
+          name: 'التطعيم الثلاثي الفيروسي (MMR)',
+          doseLabel: 'الجرعة الأولى',
+          ageLabel: 'عمر ١٢ شهرًا (سنة)',
+          offsetMonths: 12,
+          offsetDays: 0,
+          route: 'حقن تحت الجلد',
+          protects: 'الحصبة، النكاف، الحصبة الألمانية'
+        },
+        {
+          id: 'mohp_opv_6',
+          category: 'mohp',
+          name: 'شلل الأطفال الفموي + كبسولة فيتامين (أ)',
+          doseLabel: 'الجرعة المنشطة',
+          ageLabel: 'عمر ١٨ شهرًا (سنة ونصف)',
+          offsetMonths: 18,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'تنشيط المناعة ضد شلل الأطفال وفيتامين أ'
+        },
+        {
+          id: 'mohp_dtp_booster',
+          category: 'mohp',
+          name: 'التطعيم الثلاثي البكتيري (DTP)',
+          doseLabel: 'جرعة منشطة',
+          ageLabel: 'عمر ١٨ شهرًا (سنة ونصف)',
+          offsetMonths: 18,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'الدفتيريا، التيتانوس، السعال الديكي'
+        },
+        {
+          id: 'mohp_mmr_2',
+          category: 'mohp',
+          name: 'التطعيم الثلاثي الفيروسي (MMR)',
+          doseLabel: 'الجرعة الثانية المنشطة',
+          ageLabel: 'عمر ١٨ شهرًا (سنة ونصف)',
+          offsetMonths: 18,
+          offsetDays: 0,
+          route: 'حقن تحت الجلد',
+          protects: 'الحصبة، النكاف، الحصبة الألمانية'
+        },
+        {
+          id: 'mohp_mening_kg',
+          category: 'mohp',
+          name: 'الالتهاب السحائي (A+C) + منشط شلل الأطفال',
+          doseLabel: 'جرعة الروضة',
+          ageLabel: 'عمر ٤ سنوات',
+          offsetMonths: 48,
+          offsetDays: 0,
+          route: 'حقن + نقط فموية',
+          protects: 'بكتيريا الالتهاب السحائي وشلل الأطفال قبل دخول الروضة'
+        },
+        {
+          id: 'mohp_dt_school',
+          category: 'mohp',
+          name: 'التطعيم الثنائي (DT) + السحائي (A+C)',
+          doseLabel: 'جرعة الصف الأول الابتدائي',
+          ageLabel: 'عمر ٦ سنوات',
+          offsetMonths: 72,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'الدفتيريا والتيتانوس والالتهاب السحائي'
+        },
+
+        // --- التطعيمات الإضافية (فاكسيرا / العيادات الخاصة) ---
+        {
+          id: 'extra_rota_1',
+          category: 'extra',
+          name: 'تطعيم فيروس الروتا (Rotavirus)',
+          doseLabel: 'الجرعة الأولى',
+          ageLabel: 'عمر شهرين',
+          offsetMonths: 2,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'النزلات المعوية الشديدة والجفاف عند الرضع'
+        },
+        {
+          id: 'extra_pcv_1',
+          category: 'extra',
+          name: 'تطعيم المكورات الرئوية (PCV)',
+          doseLabel: 'الجرعة الأولى',
+          ageLabel: 'عمر شهرين',
+          offsetMonths: 2,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'الالتهاب الرئوي، التهاب السحايا، والتهاب الأذن الوسطى'
+        },
+        {
+          id: 'extra_rota_2',
+          category: 'extra',
+          name: 'تطعيم فيروس الروتا (Rotavirus)',
+          doseLabel: 'الجرعة الثانية',
+          ageLabel: 'عمر ٤ أشهر',
+          offsetMonths: 4,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'النزلات المعوية الشديدة والجفاف'
+        },
+        {
+          id: 'extra_pcv_2',
+          category: 'extra',
+          name: 'تطعيم المكورات الرئوية (PCV)',
+          doseLabel: 'الجرعة الثانية',
+          ageLabel: 'عمر ٤ أشهر',
+          offsetMonths: 4,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'الالتهاب الرئوي والتهاب السحايا'
+        },
+        {
+          id: 'extra_rota_3',
+          category: 'extra',
+          name: 'تطعيم فيروس الروتا (لقاح ٣ جرعات)',
+          doseLabel: 'الجرعة الثالثة (حسب النوع)',
+          ageLabel: 'عمر ٦ أشهر',
+          offsetMonths: 6,
+          offsetDays: 0,
+          route: 'نقط بالفم',
+          protects: 'مطلوبة فقط مع لقاح Rotateq ولا تُلزم مع Rotarix'
+        },
+        {
+          id: 'extra_pcv_3',
+          category: 'extra',
+          name: 'تطعيم المكورات الرئوية (PCV)',
+          doseLabel: 'الجرعة الثالثة',
+          ageLabel: 'عمر ٦ أشهر',
+          offsetMonths: 6,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'الالتهاب الرئوي والتهاب السحايا'
+        },
+        {
+          id: 'extra_flu_1',
+          category: 'extra',
+          name: 'تطعيم الإنفلونزا الموسمية',
+          doseLabel: 'تبدأ من ٦ أشهر (سنويًا)',
+          ageLabel: 'عمر ٦ أشهر (ثم سنويًا بالخريف)',
+          offsetMonths: 6,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'مضاعفات الإنفلونزا الموسمية (جرعتان أول مرة ثم سنويًا)'
+        },
+        {
+          id: 'extra_varicella_1',
+          category: 'extra',
+          name: 'تطعيم الجديري المائي (Chickenpox)',
+          doseLabel: 'الجرعة الأولى',
+          ageLabel: 'عمر ١٢ شهرًا (سنة)',
+          offsetMonths: 12,
+          offsetDays: 0,
+          route: 'حقن تحت الجلد',
+          protects: 'العدوى الجلدية للجديري المائي ومضاعفاتها'
+        },
+        {
+          id: 'extra_hepa_1',
+          category: 'extra',
+          name: 'الالتهاب الكبدي الفيروسي (أ) - Hepatitis A',
+          doseLabel: 'الجرعة الأولى',
+          ageLabel: 'عمر ١٢ شهرًا (سنة)',
+          offsetMonths: 12,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'الالتهاب الكبدي الوبائي أ المنقول عبر الطعام والماء'
+        },
+        {
+          id: 'extra_pcv_4',
+          category: 'extra',
+          name: 'تطعيم المكورات الرئوية (PCV)',
+          doseLabel: 'الجرعة الرابعة المنشطة',
+          ageLabel: 'عمر ١٥ - ١٨ شهرًا',
+          offsetMonths: 15,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'تثبيت الحماية ضد المكورات الرئوية'
+        },
+        {
+          id: 'extra_hepa_2',
+          category: 'extra',
+          name: 'الالتهاب الكبدي الفيروسي (أ) - Hepatitis A',
+          doseLabel: 'الجرعة الثانية',
+          ageLabel: 'عمر ١٨ شهرًا (بعد ٦ أشهر من الأولى)',
+          offsetMonths: 18,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'استكمال مناعة الكبد ضد فيروس أ'
+        },
+        {
+          id: 'extra_mening_acwy',
+          category: 'extra',
+          name: 'الحمى الشوكية الرباعي المقترن (ACWY)',
+          doseLabel: 'جرعة أساسية',
+          ageLabel: 'عمر سنتين (٢٤ شهرًا)',
+          offsetMonths: 24,
+          offsetDays: 0,
+          route: 'حقن بالعضل',
+          protects: 'حماية موسعة ضد ٤ سلالات من التهاب السحايا البكتيري'
+        },
+        {
+          id: 'extra_varicella_2',
+          category: 'extra',
+          name: 'تطعيم الجديري المائي (Chickenpox)',
+          doseLabel: 'الجرعة الثانية المنشطة',
+          ageLabel: 'عمر ٤ - ٦ سنوات',
+          offsetMonths: 48,
+          offsetDays: 0,
+          route: 'حقن تحت الجلد',
+          protects: 'تعزيز الوقاية قبل التجمعات المدرسية'
+        }
+      ];
+
+      // =========================================================
+      // State
+      // =========================================================
+      let state = {
+        child: null,
+        completedIds: [],
+        isDemo: false,
+        activeTab: 'mohp',
+        filter: 'all'
+      };
+      let calendarTargetEvent = null;
+
+      // =========================================================
+      // DOM Cache
+      // =========================================================
+      const el = {
+        landingView: document.getElementById('landingView'),
+        setupView: document.getElementById('setupView'),
+        appView: document.getElementById('appView'),
+        demoRibbon: document.getElementById('demoRibbon'),
+
+        brandHomeBtn: document.getElementById('brandHomeBtn'),
+        navDemoBtn: document.getElementById('navDemoBtn'),
+        navEditChildBtn: document.getElementById('navEditChildBtn'),
+        navResetBtn: document.getElementById('navResetBtn'),
+        switchToRealBtn: document.getElementById('switchToRealBtn'),
+
+        startNowBtn: document.getElementById('startNowBtn'),
+        landingDemoBtn: document.getElementById('landingDemoBtn'),
+
+        setupTitle: document.getElementById('setupTitle'),
+        setupSubtitle: document.getElementById('setupSubtitle'),
+        childForm: document.getElementById('childForm'),
+        childNameInput: document.getElementById('childNameInput'),
+        childDobInput: document.getElementById('childDobInput'),
+        nameError: document.getElementById('nameError'),
+        dobError: document.getElementById('dobError'),
+        agePreviewBox: document.getElementById('agePreviewBox'),
+        agePreviewText: document.getElementById('agePreviewText'),
+        cancelEditBtn: document.getElementById('cancelEditBtn'),
+
+        dashAvatar: document.getElementById('dashAvatar'),
+        dashChildName: document.getElementById('dashChildName'),
+        dashChildAge: document.getElementById('dashChildAge'),
+        dashChildDob: document.getElementById('dashChildDob'),
+        dashEditBtn: document.getElementById('dashEditBtn'),
+
+        progressRingFill: document.getElementById('progressRingFill'),
+        progressRingPct: document.getElementById('progressRingPct'),
+        progressRingCount: document.getElementById('progressRingCount'),
+        progressMotto: document.getElementById('progressMotto'),
+        mohpStatsText: document.getElementById('mohpStatsText'),
+        extraStatsText: document.getElementById('extraStatsText'),
+        mohpBarFill: document.getElementById('mohpBarFill'),
+        extraBarFill: document.getElementById('extraBarFill'),
+
+        nextHeaderHint: document.getElementById('nextHeaderHint'),
+        countdownTile: document.getElementById('countdownTile'),
+        countdownNum: document.getElementById('countdownNum'),
+        countdownLabel: document.getElementById('countdownLabel'),
+        nextDateTitle: document.getElementById('nextDateTitle'),
+        nextAgeSubtitle: document.getElementById('nextAgeSubtitle'),
+        nextVaccinesList: document.getElementById('nextVaccinesList'),
+        nextFridayNote: document.getElementById('nextFridayNote'),
+        nextAddCalendarBtn: document.getElementById('nextAddCalendarBtn'),
+
+        sevenDayReminderCard: document.getElementById('sevenDayReminderCard'),
+        sevenDayDesc: document.getElementById('sevenDayDesc'),
+        sevenDayPills: document.getElementById('sevenDayPills'),
+        reminderAddCalBtn: document.getElementById('reminderAddCalBtn'),
+
+        reviewAlertCard: document.getElementById('reviewAlertCard'),
+        reviewCount: document.getElementById('reviewCount'),
+        reviewPills: document.getElementById('reviewPills'),
+        filterReviewBtn: document.getElementById('filterReviewBtn'),
+
+        mohpTabCount: document.getElementById('mohpTabCount'),
+        extraTabCount: document.getElementById('extraTabCount'),
+        scheduleSourceNote: document.getElementById('scheduleSourceNote'),
+        scheduleContent: document.getElementById('scheduleContent'),
+        scheduleSection: document.getElementById('scheduleSection'),
+
+        calendarModal: document.getElementById('calendarModal'),
+        calendarModalDesc: document.getElementById('calendarModalDesc'),
+        downloadIcsBtn: document.getElementById('downloadIcsBtn'),
+        googleCalLink: document.getElementById('googleCalLink'),
+        closeCalendarModalBtn: document.getElementById('closeCalendarModalBtn'),
+
+        resetModal: document.getElementById('resetModal'),
+        cancelResetBtn: document.getElementById('cancelResetBtn'),
+        confirmResetBtn: document.getElementById('confirmResetBtn'),
+
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // =========================================================
+      // Date & Arabic Formatting Helpers
+      // =========================================================
+      function getTodayLocal() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      function parseLocalDate(yyyyMmDd) {
+        if (!yyyyMmDd) return null;
+        const parts = yyyyMmDd.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+      }
+
+      function formatLocalYyyyMmDd(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addOffsetToDate(baseDate, months, days) {
+        const targetMonth = baseDate.getMonth() + months;
+        const d = new Date(baseDate.getFullYear(), targetMonth, 1);
+        const daysInTargetMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        d.setDate(Math.min(baseDate.getDate(), daysInTargetMonth));
+        if (days) d.setDate(d.getDate() + days);
+        return d;
+      }
+
+      function diffInDays(fromDate, toDate) {
+        return Math.round((toDate.getTime() - fromDate.getTime()) / 86400000);
+      }
+
+      function formatArabicDate(date, withWeekday = false) {
+        const opts = { day: 'numeric', month: 'long', year: 'numeric' };
+        if (withWeekday) opts.weekday = 'long';
+        try {
+          return new Intl.DateTimeFormat('ar-EG', opts).format(date);
+        } catch (e) {
+          return formatLocalYyyyMmDd(date);
+        }
+      }
+
+      function calculateAgeText(dobDate) {
+        const today = getTodayLocal();
+        if (!dobDate || dobDate > today) return null;
+
+        let years = today.getFullYear() - dobDate.getFullYear();
+        let months = today.getMonth() - dobDate.getMonth();
+        let days = today.getDate() - dobDate.getDate();
+
+        if (days < 0) {
+          const prevMonthLastDay = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+          days += prevMonthLastDay;
+          months -= 1;
+        }
+        if (months < 0) {
+          months += 12;
+          years -= 1;
+        }
+
+        const parts = [];
+        if (years > 0) {
+          parts.push(years === 1 ? 'سنة' : years === 2 ? 'سنتين' : years <= 10 ? `${years} سنوات` : `${years} سنة`);
+        }
+        if (months > 0) {
+          parts.push(months === 1 ? 'شهر' : months === 2 ? 'شهرين' : months <= 10 ? `${months} شهور` : `${months} شهرًا`);
+        }
+        if (days > 0 && years === 0) {
+          parts.push(days === 1 ? 'يوم واحد' : days === 2 ? 'يومين' : days <= 10 ? `${days} أيام` : `${days} يومًا`);
+        }
+        return parts.length === 0 ? 'مولود اليوم (حديث الولادة)' : parts.join(' و ');
+      }
+
+      function formatCountdownArabic(daysUntil) {
+        if (daysUntil === 0) return 'اليوم!';
+        if (daysUntil === 1) return 'باقي يوم واحد';
+        if (daysUntil === 2) return 'باقي يومان';
+        if (daysUntil <= 10) return `باقي ${daysUntil} أيام`;
+        return `باقي ${daysUntil} يومًا`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // =========================================================
+      // Persistence & Demo Mode
+      // =========================================================
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          console.warn('LocalStorage error:', e);
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = {
+              child: parsed.child || null,
+              completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+              isDemo: Boolean(parsed.isDemo),
+              activeTab: parsed.activeTab === 'extra' ? 'extra' : 'mohp',
+              filter: ['all', 'upcoming', 'overdue', 'completed'].includes(parsed.filter) ? parsed.filter : 'all'
+            };
+          }
+        } catch (e) {
+          console.warn('Could not load state:', e);
+        }
+      }
+
+      function activateDemoMode() {
+        const today = getTodayLocal();
+        const demoDob = new Date(today.getFullYear(), today.getMonth() - 4, today.getDate() + 4);
+
+        state = {
+          child: {
+            name: 'آدم أحمد (تجريبي)',
+            dob: formatLocalYyyyMmDd(demoDob),
+            gender: 'boy'
+          },
+          completedIds: [
+            'mohp_hepb_0',
+            'mohp_bcg_0',
+            'mohp_opv_0',
+            'mohp_opv_1',
+            'mohp_penta_1',
+            'extra_rota_1',
+            'extra_pcv_1'
+          ],
+          isDemo: true,
+          activeTab: 'mohp',
+          filter: 'all'
+        };
+        saveState();
+        switchView('app');
+        showToast('تم تفعيل الوضع التجريبي بنجاح ✨');
+      }
+
+      // =========================================================
+      // Schedule Computation
+      // =========================================================
+      function getComputedVaccines() {
+        const dobDate = parseLocalDate(state.child?.dob);
+        if (!dobDate) return [];
+        const today = getTodayLocal();
+        const completedSet = new Set(state.completedIds);
+
+        return VACCINES.map((v) => {
+          const scheduledDate = addOffsetToDate(dobDate, v.offsetMonths, v.offsetDays);
+          const daysDiff = diffInDays(today, scheduledDate);
+          const isCompleted = completedSet.has(v.id);
+
+          let status = 'upcoming';
+          if (isCompleted) status = 'completed';
+          else if (daysDiff < 0) status = 'overdue';
+          else if (daysDiff >= 0 && daysDiff <= 7) status = 'due_soon';
+
+          const milestoneTitle =
+            (MILESTONE_LABELS[v.category] && MILESTONE_LABELS[v.category][v.offsetMonths]) || v.ageLabel;
+
+          return {
+            ...v,
+            milestoneTitle,
+            scheduledDate,
+            scheduledKey: formatLocalYyyyMmDd(scheduledDate),
+            daysDiff,
+            isCompleted,
+            status,
+            isFriday: scheduledDate.getDay() === 5
+          };
+        });
+      }
+
+      // =========================================================
+      // Calendar Export (.ics RFC 5545 + Google Calendar)
+      // =========================================================
+      function escapeIcsText(text) {
+        return String(text || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,')
+          .replace(/\n/g, '\\n');
+      }
+
+      function openCalendarModal(eventInfo) {
+        calendarTargetEvent = eventInfo;
+        const dateLabel = formatArabicDate(eventInfo.date, true);
+        el.calendarModalDesc.textContent = `موعد تطعيم (${eventInfo.vaccinesText}) للطفل ${state.child.name} يوم ${dateLabel}. اختاري الطريقة المناسبة:`;
+
+        const ymd = formatLocalYyyyMmDd(eventInfo.date).replace(/-/g, '');
+        const startStr = `${ymd}T090000`;
+        const endStr = `${ymd}T100000`;
+        const title = encodeURIComponent(`تطعيم ${state.child.name} - طعّمني`);
+        const details = encodeURIComponent(
+          `الموعد المقرر لتطعيم الطفل ${state.child.name}:\n${eventInfo.vaccinesText}\n\nتنبيه من تطبيق طعّمني | Ta3emny`
+        );
+        el.googleCalLink.href = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${startStr}/${endStr}&details=${details}`;
+
+        el.calendarModal.classList.remove('hidden');
+      }
+
+      function downloadIcsFile(eventInfo) {
+        const ymd = formatLocalYyyyMmDd(eventInfo.date).replace(/-/g, '');
+        const now = new Date();
+        const dtStamp = now.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const uid = `ta3emny-${ymd}-${Date.now()}@ta3emny.app`;
+        const summary = escapeIcsText(`تطعيم ${state.child.name} (${eventInfo.ageLabel})`);
+        const description = escapeIcsText(`التطعيمات المستحقة: ${eventInfo.vaccinesText}\nتذكير من تطبيق طعّمني | Ta3emny`);
+
+        const icsLines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Ta3emny//Vaccination Tracker//AR',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'BEGIN:VEVENT',
+          `UID:${uid}`,
+          `DTSTAMP:${dtStamp}`,
+          `DTSTART:${ymd}T090000`,
+          `DTEND:${ymd}T100000`,
+          `SUMMARY:${summary}`,
+          `DESCRIPTION:${description}`,
+          'BEGIN:VALARM',
+          'TRIGGER:-P1D',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${escapeIcsText(`تذكير: غدًا موعد تطعيم ${state.child.name}`)}`,
+          'END:VALARM',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ];
+
+        const blob = new Blob(['\uFEFF' + icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `ta3emny-${ymd}.ics`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        el.calendarModal.classList.add('hidden');
+        showToast('تم تنزيل ملف التقويم (.ics) بنجاح 📅');
+      }
+
+      // =========================================================
+      // View & Render Logic
+      // =========================================================
+      function switchView(viewName) {
+        el.landingView.classList.toggle('hidden', viewName !== 'landing');
+        el.setupView.classList.toggle('hidden', viewName !== 'setup');
+        el.appView.classList.toggle('hidden', viewName !== 'app');
+
+        const hasChild = Boolean(state.child);
+        el.navEditChildBtn.classList.toggle('hidden', !hasChild || viewName === 'setup');
+        el.navResetBtn.classList.toggle('hidden', !hasChild);
+        el.navDemoBtn.classList.toggle('hidden', state.isDemo && viewName === 'app');
+        el.demoRibbon.classList.toggle('hidden', !(state.isDemo && viewName === 'app'));
+
+        if (viewName === 'app') {
+          renderApp();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openSetupForm(isEditing = false) {
+        el.nameError.classList.add('hidden');
+        el.dobError.classList.add('hidden');
+        el.childDobInput.max = formatLocalYyyyMmDd(getTodayLocal());
+
+        if (isEditing && state.child && !state.isDemo) {
+          el.setupTitle.textContent = 'تعديل بيانات الطفل';
+          el.setupSubtitle.textContent = 'حدّثي اسم الطفل أو تاريخ ميلاده وسيتم تحديث المواعيد تلقائيًا';
+          el.childNameInput.value = state.child.name;
+          el.childDobInput.value = state.child.dob;
+          const radio = document.querySelector(`input[name="childGender"][value="${state.child.gender || 'boy'}"]`);
+          if (radio) radio.checked = true;
+          el.cancelEditBtn.classList.remove('hidden');
+          updateAgePreview();
+        } else {
+          el.setupTitle.textContent = state.isDemo ? 'استبدال البيانات التجريبية ببيانات طفلك' : 'بيانات طفلك';
+          el.setupSubtitle.textContent = 'أدخلي اسم الطفل وتاريخ ميلاده لحساب جميع مواعيد التطعيمات بدقة';
+          el.childNameInput.value = '';
+          el.childDobInput.value = '';
+          document.getElementById('genderBoy').checked = true;
+          el.agePreviewBox.classList.add('hidden');
+          el.cancelEditBtn.classList.toggle('hidden', !state.child);
+        }
+        switchView('setup');
+      }
+
+      function updateAgePreview() {
+        const dobDate = parseLocalDate(el.childDobInput.value);
+        const ageText = calculateAgeText(dobDate);
+        if (ageText) {
+          el.agePreviewText.textContent = `العمر الحالي للطفل: ${ageText}`;
+          el.agePreviewBox.classList.remove('hidden');
+        } else {
+          el.agePreviewBox.classList.add('hidden');
+        }
+      }
+
+      function getMottoForProgress(pct) {
+        if (pct === 0) return 'لنبدأ رحلة حماية طفلك خطوة بخطوة 💚';
+        if (pct < 35) return 'بداية رائعة وموفقة في حماية طفلك 🌱';
+        if (pct < 75) return 'تقدّم ممتاز! مستمرون في الحماية 🌟';
+        if (pct < 100) return 'أوشكتم على استكمال كافة التطعيمات 🎯';
+        return 'بطل التطعيمات! تم استكمال الجدول بالكامل 🎉';
+      }
+
+      function renderApp() {
+        if (!state.child) return;
+
+        const dobDate = parseLocalDate(state.child.dob);
+        const items = getComputedVaccines();
+
+        // 1. Child Info
+        const avatarMap = { boy: '👶', girl: '👧', neutral: '🌟' };
+        el.dashAvatar.textContent = avatarMap[state.child.gender] || '👶';
+        el.dashChildName.textContent = state.child.name;
+        el.dashChildAge.textContent = calculateAgeText(dobDate) || 'حديث الولادة';
+        el.dashChildDob.textContent = `تاريخ الميلاد: ${formatArabicDate(dobDate)}`;
+
+        // 2. Progress Indicators (Ring + Dual Bars)
+        const mohpItems = items.filter((i) => i.category === 'mohp');
+        const extraItems = items.filter((i) => i.category === 'extra');
+        const mohpDone = mohpItems.filter((i) => i.isCompleted).length;
+        const extraDone = extraItems.filter((i) => i.isCompleted).length;
+        const totalDone = mohpDone + extraDone;
+        const totalAll = items.length;
+        const pct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+        const mohpPct = mohpItems.length > 0 ? Math.round((mohpDone / mohpItems.length) * 100) : 0;
+        const extraPct = extraItems.length > 0 ? Math.round((extraDone / extraItems.length) * 100) : 0;
+
+        el.progressRingFill.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - pct / 100);
+        el.progressRingPct.textContent = `${pct}%`;
+        el.progressRingCount.textContent = `${totalDone} / ${totalAll}`;
+        el.progressMotto.textContent = getMottoForProgress(pct);
+
+        el.mohpStatsText.textContent = `${mohpDone} من ${mohpItems.length}`;
+        el.extraStatsText.textContent = `${extraDone} من ${extraItems.length}`;
+        el.mohpBarFill.style.width = `${mohpPct}%`;
+        el.extraBarFill.style.width = `${extraPct}%`;
+
+        el.mohpTabCount.textContent = `${mohpDone}/${mohpItems.length}`;
+        el.extraTabCount.textContent = `${extraDone}/${extraItems.length}`;
+
+        // 3. Next Vaccination Card
+        const upcomingFuture = items
+          .filter((i) => !i.isCompleted && i.daysDiff >= 0)
+          .sort((a, b) => a.scheduledDate - b.scheduledDate);
+
+        if (upcomingFuture.length > 0) {
+          const nextItem = upcomingFuture[0];
+          const sameDateVaccines = upcomingFuture.filter((i) => i.scheduledKey === nextItem.scheduledKey);
+
+          el.nextHeaderHint.textContent = `${sameDateVaccines.length} ${sameDateVaccines.length === 1 ? 'جرعة' : 'جرعات'} في هذا الموعد`;
+          el.countdownTile.className = 'countdown-tile' + (nextItem.daysDiff <= 7 ? ' urgent' : '');
+          if (nextItem.daysDiff === 0) {
+            el.countdownNum.textContent = 'اليوم';
+            el.countdownLabel.textContent = 'موعد الزيارة';
+          } else {
+            el.countdownNum.textContent = nextItem.daysDiff;
+            el.countdownLabel.textContent = nextItem.daysDiff === 1 ? 'يوم متبقي' : nextItem.daysDiff <= 10 ? 'أيام متبقية' : 'يومًا متبقيًا';
+          }
+
+          el.nextDateTitle.textContent = formatArabicDate(nextItem.scheduledDate, true);
+          el.nextAgeSubtitle.textContent = nextItem.milestoneTitle;
+          el.nextVaccinesList.innerHTML = sameDateVaccines
+            .map((v) => `
+              <span class="next-vaccine-chip">
+                <span class="chip-dot ${v.category}"></span>
+                <span>${escapeHtml(v.name)}</span>
+              </span>
+            `).join('');
+
+          el.nextFridayNote.classList.toggle('hidden', !nextItem.isFriday);
+          el.nextAddCalendarBtn.classList.remove('hidden');
+          el.nextAddCalendarBtn.onclick = () => {
+            openCalendarModal({
+              date: nextItem.scheduledDate,
+              ageLabel: nextItem.milestoneTitle,
+              vaccinesText: sameDateVaccines.map((v) => `${v.name} (${v.doseLabel})`).join('، ')
+            });
+          };
+        } else {
+          const overdueCount = items.filter((i) => i.status === 'overdue').length;
+          el.nextHeaderHint.textContent = '';
+          el.countdownTile.className = 'countdown-tile ' + (overdueCount > 0 ? 'urgent' : 'done');
+          el.countdownNum.textContent = overdueCount > 0 ? overdueCount : '✓';
+          el.countdownLabel.textContent = overdueCount > 0 ? 'تحتاج مراجعة' : 'مكتمل';
+          el.nextDateTitle.textContent = overdueCount > 0 ? 'لا توجد مواعيد مستقبلية متبقية' : 'تم استكمال جميع التطعيمات! 🎉';
+          el.nextAgeSubtitle.textContent = overdueCount > 0
+            ? 'راجعي الجرعات المتأخرة المسجلة أدناه'
+            : 'أحسنتِ! جميع الجرعات المدرجة مكتملة.';
+          el.nextVaccinesList.innerHTML = '';
+          el.nextFridayNote.classList.add('hidden');
+          el.nextAddCalendarBtn.classList.add('hidden');
+        }
+
+        // 4. Seven-Day Reminders
+        const dueSoonItems = items
+          .filter((i) => i.status === 'due_soon')
+          .sort((a, b) => a.scheduledDate - b.scheduledDate);
+
+        if (dueSoonItems.length > 0) {
+          el.sevenDayReminderCard.classList.remove('hidden');
+          const firstDue = dueSoonItems[0];
+          const firstGroup = dueSoonItems.filter((i) => i.scheduledKey === firstDue.scheduledKey);
+          el.sevenDayDesc.textContent = `أقرب موعد في ${formatArabicDate(firstDue.scheduledDate, true)} (${formatCountdownArabic(firstDue.daysDiff)}). جهّزي كارت التطعيمات وشهادة الميلاد.`;
+          el.sevenDayPills.innerHTML = dueSoonItems
+            .map((v) => `<span class="alert-pill">🗓️ ${escapeHtml(v.name)} — ${formatCountdownArabic(v.daysDiff)}</span>`)
+            .join('');
+          el.reminderAddCalBtn.onclick = () => {
+            openCalendarModal({
+              date: firstDue.scheduledDate,
+              ageLabel: firstDue.milestoneTitle,
+              vaccinesText: firstGroup.map((v) => `${v.name} (${v.doseLabel})`).join('، ')
+            });
+          };
+        } else {
+          el.sevenDayReminderCard.classList.add('hidden');
+        }
+
+        // 5. Records Requiring Review
+        const overdueItems = items.filter((i) => i.status === 'overdue');
+        if (overdueItems.length > 0) {
+          el.reviewAlertCard.classList.remove('hidden');
+          el.reviewCount.textContent = overdueItems.length;
+          const previewList = overdueItems.slice(0, 4);
+          const extraCount = overdueItems.length - previewList.length;
+          el.reviewPills.innerHTML =
+            previewList.map((v) => `<span class="alert-pill">⚠️ ${escapeHtml(v.name)} (${escapeHtml(v.milestoneTitle)})</span>`).join('') +
+            (extraCount > 0 ? `<span class="alert-pill">+ ${extraCount} جرعات أخرى</span>` : '');
+        } else {
+          el.reviewAlertCard.classList.add('hidden');
+        }
+
+        // 6. Schedule Timeline
+        renderScheduleTab(items);
+      }
+
+      function renderScheduleTab(allItems) {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.filter === state.filter);
+        });
+
+        if (state.activeTab === 'mohp') {
+          el.scheduleSourceNote.className = 'source-note';
+          el.scheduleSourceNote.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#227B5A" stroke-width="2.2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div><strong>جدول تطعيمات وزارة الصحة والسكان المصرية:</strong> التطعيمات الإجبارية المجانية بمكاتب الصحة والوحدات الصحية (شاملةً جرعات شلل الأطفال بالحقن «سولك IPV» عند ٢ و٤ و٦ أشهر وتطعيمات المدارس).</div>
+          `;
+        } else {
+          el.scheduleSourceNote.className = 'source-note extra-note';
+          el.scheduleSourceNote.innerHTML = `
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E43A3" stroke-width="2.2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <div><strong>التطعيمات الإضافية الاختيارية:</strong> لقاحات موصى بها طبيًا لتعزيز حماية الطفل، وتتوفر بفروع المصل واللقاح (فاكسيرا) وعيادات طب الأطفال. يُرجى استشارة الطبيب لتحديد الأنسب لطفلك.</div>
+          `;
+        }
+
+        let filtered = allItems.filter((item) => item.category === state.activeTab);
+        if (state.filter === 'upcoming') {
+          filtered = filtered.filter((i) => i.status === 'upcoming' || i.status === 'due_soon');
+        } else if (state.filter === 'overdue') {
+          filtered = filtered.filter((i) => i.status === 'overdue');
+        } else if (state.filter === 'completed') {
+          filtered = filtered.filter((i) => i.isCompleted);
+        }
+
+        if (filtered.length === 0) {
+          el.scheduleContent.innerHTML = `
+            <div class="empty-state">
+              <div style="font-size: 2.1rem; margin-bottom: 6px;">🌿</div>
+              <strong>لا توجد تطعيمات مطابقة لهذا التصنيف حاليًا</strong>
+              <p style="font-size: 0.86rem; margin-top: 4px;">يمكنكِ اختيار «الكل» لاستعراض كامل الجدول.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Group cleanly by offsetMonths so same-age vaccines always share one milestone header
+        const groups = [];
+        const groupMap = new Map();
+        filtered.forEach((item) => {
+          const key = String(item.offsetMonths);
+          if (!groupMap.has(key)) {
+            const grp = {
+              milestoneTitle: item.milestoneTitle,
+              scheduledDate: item.scheduledDate,
+              isFriday: item.isFriday,
+              items: []
+            };
+            groupMap.set(key, grp);
+            groups.push(grp);
+          }
+          groupMap.get(key).items.push(item);
+        });
+
+        const today = getTodayLocal();
+        const groupsHtml = groups.map((grp) => {
+          const doneInGrp = grp.items.filter((i) => i.isCompleted).length;
+          const allDone = doneInGrp === grp.items.length;
+          const hasDueSoon = grp.items.some((i) => i.status === 'due_soon');
+          const uncompletedInGrp = grp.items.filter((i) => !i.isCompleted);
+          const canAddGroupCal = uncompletedInGrp.length > 0 && diffInDays(today, grp.scheduledDate) >= 0;
+          const dateStr = formatArabicDate(grp.scheduledDate, true);
+
+          const nodeClass = allDone ? 'all-done' : hasDueSoon ? 'has-due-soon' : '';
+          const nodeInner = allDone
+            ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5"><polyline points="20 6 9 17 4 12"/></svg>'
+            : '';
+
+          const itemsHtml = grp.items.map((item) => {
+            let statusClass = 'status-upcoming';
+            let statusText = 'قادم';
+            let rowModifier = '';
+
+            if (item.status === 'completed') {
+              statusClass = 'status-completed';
+              statusText = 'مكتمل ✓';
+              rowModifier = 'is-completed';
+            } else if (item.status === 'due_soon') {
+              statusClass = 'status-due-soon';
+              statusText = formatCountdownArabic(item.daysDiff);
+              rowModifier = 'is-due-soon';
+            } else if (item.status === 'overdue') {
+              statusClass = 'status-overdue';
+              statusText = `متأخر (${Math.abs(item.daysDiff)} يوم)`;
+              rowModifier = 'is-overdue';
+            }
+
+            return `
+              <div class="vaccine-item ${rowModifier}">
+                <div class="vaccine-main">
+                  <div class="checkbox-wrap">
+                    <input
+                      type="checkbox"
+                      class="vaccine-checkbox"
+                      id="chk_${item.id}"
+                      data-vaccine-id="${item.id}"
+                      ${item.isCompleted ? 'checked' : ''}
+                      aria-label="تحديد ${escapeHtml(item.name)} - ${escapeHtml(item.doseLabel)}"
+                    />
+                  </div>
+                  <div class="vaccine-info">
+                    <div class="vaccine-name-row">
+                      <label for="chk_${item.id}" class="vaccine-name">${escapeHtml(item.name)}</label>
+                      <span class="dose-badge">${escapeHtml(item.doseLabel)}</span>
+                    </div>
+                    <div class="vaccine-desc">${escapeHtml(item.protects)}</div>
+                    <div class="vaccine-meta">
+                      <span class="meta-tag">📅 ${formatArabicDate(item.scheduledDate)}</span>
+                      <span class="meta-tag">👶 ${escapeHtml(item.ageLabel)}</span>
+                      <span class="meta-tag">💉 ${escapeHtml(item.route)}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="vaccine-right">
+                  <span class="status-pill ${statusClass}">${statusText}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="milestone-group">
+              <div class="timeline-node ${nodeClass}">${nodeInner}</div>
+              <div class="milestone-header">
+                <div class="milestone-title-wrap">
+                  <span class="milestone-age-badge">${escapeHtml(grp.milestoneTitle)}</span>
+                  <span class="milestone-date">${dateStr}${grp.isFriday ? ' (جمعة)' : ''}</span>
+                  <span class="milestone-progress-chip ${allDone ? 'done' : ''}">${doneInGrp}/${grp.items.length} مكتمل</span>
+                </div>
+                ${canAddGroupCal ? `
+                  <button type="button" class="btn btn-ghost btn-sm group-cal-btn"
+                    data-group-date="${formatLocalYyyyMmDd(grp.scheduledDate)}"
+                    data-group-age="${escapeHtml(grp.milestoneTitle)}"
+                    data-group-vaccines="${escapeHtml(uncompletedInGrp.map(v => `${v.name} (${v.doseLabel})`).join('، '))}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>أضيفي للتقويم</span>
+                  </button>
+                ` : ''}
+              </div>
+              <div class="vaccine-list">${itemsHtml}</div>
+            </div>
+          `;
+        }).join('');
+
+        el.scheduleContent.innerHTML = `<div class="timeline-wrap">${groupsHtml}</div>`;
+      }
+
+      // =========================================================
+      // Toast
+      // =========================================================
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(10px)';
+          toast.style.transition = 'all 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 3000);
+      }
+
+      // =========================================================
+      // Events
+      // =========================================================
+      el.brandHomeBtn.addEventListener('click', () => switchView('landing'));
+
+      el.startNowBtn.addEventListener('click', () => {
+        if (state.child && !state.isDemo) {
+          switchView('app');
+        } else {
+          openSetupForm(false);
+        }
+      });
+
+      el.landingDemoBtn.addEventListener('click', activateDemoMode);
+      el.navDemoBtn.addEventListener('click', activateDemoMode);
+      el.switchToRealBtn.addEventListener('click', () => openSetupForm(false));
+      el.navEditChildBtn.addEventListener('click', () => openSetupForm(true));
+      el.dashEditBtn.addEventListener('click', () => openSetupForm(true));
+
+      el.cancelEditBtn.addEventListener('click', () => {
+        switchView(state.child ? 'app' : 'landing');
+      });
+
+      el.childNameInput.addEventListener('input', () => {
+        if (el.childNameInput.value.trim()) el.nameError.classList.add('hidden');
+      });
+
+      el.childDobInput.addEventListener('input', () => {
+        el.dobError.classList.add('hidden');
+        updateAgePreview();
+      });
+      el.childDobInput.addEventListener('change', () => {
+        el.dobError.classList.add('hidden');
+        updateAgePreview();
+      });
+
+      el.childForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = el.childNameInput.value.trim();
+        const dob = el.childDobInput.value;
+        const gender = document.querySelector('input[name="childGender"]:checked')?.value || 'boy';
+
+        let valid = true;
+        if (!name) {
+          el.nameError.classList.remove('hidden');
+          valid = false;
+        } else {
+          el.nameError.classList.add('hidden');
+        }
+
+        const dobDate = parseLocalDate(dob);
+        const today = getTodayLocal();
+        if (!dobDate || dobDate > today || dobDate.getFullYear() < 2005) {
+          el.dobError.textContent = !dobDate
+            ? 'يرجى اختيار تاريخ الميلاد'
+            : dobDate > today
+            ? 'تاريخ الميلاد لا يمكن أن يكون في المستقبل'
+            : 'يرجى إدخال تاريخ ميلاد صحيح';
+          el.dobError.classList.remove('hidden');
+          valid = false;
+        } else {
+          el.dobError.classList.add('hidden');
+        }
+
+        if (!valid) return;
+
+        if (state.isDemo) {
+          state.completedIds = [];
+        }
+
+        state.child = { name, dob, gender };
+        state.isDemo = false;
+        saveState();
+        switchView('app');
+        showToast(`أهلاً بـ ${name}! تم تجهيز جدول التطعيمات 💚`);
+      });
+
+      // Tabs & Filters
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          renderApp();
+        });
+      });
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          saveState();
+          renderApp();
+        });
+      });
+
+      el.filterReviewBtn.addEventListener('click', () => {
+        const items = getComputedVaccines();
+        const currentTabHasOverdue = items.some((i) => i.category === state.activeTab && i.status === 'overdue');
+        if (!currentTabHasOverdue) {
+          const otherTab = state.activeTab === 'mohp' ? 'extra' : 'mohp';
+          if (items.some((i) => i.category === otherTab && i.status === 'overdue')) {
+            state.activeTab = otherTab;
+          }
+        }
+        state.filter = 'overdue';
+        saveState();
+        renderApp();
+        el.scheduleSection.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Vaccine Checkboxes & Group Calendar Buttons
+      el.scheduleContent.addEventListener('change', (e) => {
+        const checkbox = e.target.closest('.vaccine-checkbox');
+        if (!checkbox) return;
+
+        const id = checkbox.dataset.vaccineId;
+        const set = new Set(state.completedIds);
+        if (checkbox.checked) {
+          set.add(id);
+          showToast('أحسنتِ! تم تسجيل التطعيم كمكتمل 💚');
+        } else {
+          set.delete(id);
+          showToast('تم التراجع عن تسجيل الجرعة ↩️');
+        }
+        state.completedIds = Array.from(set);
+        saveState();
+        renderApp();
+      });
+
+      el.scheduleContent.addEventListener('click', (e) => {
+        const btn = e.target.closest('.group-cal-btn');
+        if (!btn) return;
+        const date = parseLocalDate(btn.dataset.groupDate);
+        openCalendarModal({
+          date,
+          ageLabel: btn.dataset.groupAge,
+          vaccinesText: btn.dataset.groupVaccines
+        });
+      });
+
+      // Modals
+      el.downloadIcsBtn.addEventListener('click', () => {
+        if (calendarTargetEvent) downloadIcsFile(calendarTargetEvent);
+      });
+
+      el.closeCalendarModalBtn.addEventListener('click', () => {
+        el.calendarModal.classList.add('hidden');
+      });
+
+      el.calendarModal.addEventListener('click', (e) => {
+        if (e.target === el.calendarModal) el.calendarModal.classList.add('hidden');
+      });
+
+      el.navResetBtn.addEventListener('click', () => {
+        el.resetModal.classList.remove('hidden');
+      });
+
+      el.cancelResetBtn.addEventListener('click', () => {
+        el.resetModal.classList.add('hidden');
+      });
+
+      el.resetModal.addEventListener('click', (e) => {
+        if (e.target === el.resetModal) el.resetModal.classList.add('hidden');
+      });
+
+      el.confirmResetBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = {
+          child: null,
+          completedIds: [],
+          isDemo: false,
+          activeTab: 'mohp',
+          filter: 'all'
+        };
+        el.resetModal.classList.add('hidden');
+        switchView('landing');
+        showToast('تم مسح جميع البيانات بنجاح');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          el.calendarModal.classList.add('hidden');
+          el.resetModal.classList.add('hidden');
+        }
+      });
+
+      // =========================================================
+      // Init
+      // =========================================================
+      loadState();
+      switchView(state.child ? 'app' : 'landing');
+    })();
+  </script>
+</body>
+</html>
+```
